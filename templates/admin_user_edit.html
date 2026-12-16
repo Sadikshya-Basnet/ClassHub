@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Edit account{% endblock %}{% block body %}
+<h1>Edit account</h1><section class="card auth"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label>Full name<input name="name" value="{{ u.name }}" required></label>
+<label>School email<input value="{{ u.email }}" disabled></label>
+<label>Role<select name="role">{% for r in ['student','teacher','administrator'] %}<option value="{{ r }}" {{ 'selected' if u.role==r }}>{{ r|capitalize }}</option>{% endfor %}</select></label>
+<label>Reset temporary password (optional)<input name="password" placeholder="leave blank to keep"></label>
+<button class="btn">Save</button> <a class="btn ghost" href="{{ url_for('admin_users') }}">Cancel</a></form></section>{% endblock %}

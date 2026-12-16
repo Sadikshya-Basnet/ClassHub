@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ c.name }}{% endblock %}{% block body %}
+<p><a href="{{ url_for('admin_classrooms') }}">← Classrooms</a></p><h1>{{ c.name }} <span class="code">{{ c.course_code }}</span></h1>
+<div class="two"><section class="card"><h2>Details</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf() }}"><input type="hidden" name="action" value="edit">
+<label>Name<input name="name" value="{{ c.name }}" required></label><label>Course code<input name="course_code" value="{{ c.course_code }}" required></label>
+<label>Description<input name="description" value="{{ c.description }}"></label><button class="btn">Save changes</button></form>
+<hr><form method="post" action="{{ url_for('admin_classroom_delete', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label class="check"><input type="checkbox" name="confirm" value="yes"> I confirm I want to delete this classroom</label><button class="btn danger">Delete classroom</button></form></section>
+<section class="card"><h2>Assign students and teachers</h2>
+{% if available %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf() }}"><input type="hidden" name="action" value="assign">
+<div class="checks">{% for u in available %}<label class="check"><input type="checkbox" name="user_ids" value="{{ u.id }}"> {{ u.name }} <em class="role">{{ u.role }}</em></label>{% endfor %}</div>
+<button class="btn">Assign selected</button></form>{% else %}<p class="muted">Everyone is already assigned.</p>{% endif %}</section></div>
+<section class="card"><h2>Members ({{ members|length }})</h2>{% if members %}<table><tr><th>Name</th><th>Role</th><th></th></tr>
+{% for m in members %}<tr><td>{{ m.name }}</td><td>{{ m.role }}</td><td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf() }}"><input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ m.id }}"><button class="btn small ghost">Remove</button></form></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Nobody is assigned yet.</p>{% endif %}</section>{% endblock %}

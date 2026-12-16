@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ code }}{% endblock %}{% block body %}
+<section class="card auth"><h1>{{ code }}</h1><p>{{ msg }}</p><a class="btn" href="{{ url_for('index') }}">Back to ClassHub</a></section>{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}{{ c.name }}{% endblock %}{% block body %}
+<p><a href="{{ url_for('dashboard') }}">← {{ 'Classrooms' if g.user.role=='administrator' else 'My classrooms' }}</a></p>
+<h1>{{ c.name }} <span class="code">{{ c.course_code }}</span></h1><p class="muted">{{ c.description }}</p>
+
+<section class="card"><h2>Live classes</h2>
+{% if g.user.role=='teacher' %}<form method="post" action="{{ url_for('schedule_class', cid=c.id) }}" class="row"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label>Topic<input name="topic" required></label><label>Date<input type="date" name="class_date" min="{{ today }}" max="{{ maxdate }}" required></label>
+<label>Start<input type="time" name="start_time" required></label><label>End<input type="time" name="end_time" required></label><button class="btn">Schedule class</button></form><hr>{% endif %}
+{% if sched %}<table><tr><th>Topic</th><th>When</th><th>Teacher</th><th>Status</th><th></th></tr>
+{% for s in sched %}{% set st = session_status(s) %}<tr><td>{{ s.topic }}</td><td>{{ s.class_date }}, {{ s.start_time }}–{{ s.end_time }}</td><td>{{ s.teacher }}</td>
+<td><span class="pill {{ st }}">{{ st }}</span></td><td class="actions">
+{% if g.user.role=='teacher' and st in ('upcoming','live') %}<a class="btn small" href="{{ url_for('live', sid=s.id) }}">{{ 'Start class' if st=='upcoming' else 'Enter class' }}</a>{% endif %}
+{% if g.user.role=='student' %}{% if st=='live' %}<a class="btn small" href="{{ url_for('live', sid=s.id) }}">Join class</a>{% elif st=='upcoming' %}<span class="muted small">Joinable when the teacher starts the class (refresh this page)</span>{% endif %}{% endif %}
+{% if g.user.role=='teacher' and st!='ended' %}<form method="post" action="{{ url_for('end_class', sid=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf() }}"><button class="btn small ghost">End class</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No classes scheduled yet.</p>{% endif %}</section>
+
+<section class="card"><h2>Learning materials</h2>
+{% if g.user.role=='teacher' %}<form method="post" enctype="multipart/form-data" action="{{ url_for('upload_material', cid=c.id) }}" class="row"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label>Title<input name="title"></label><label>File<input type="file" name="file" required></label><button class="btn">Upload</button></form><p class="muted small">Allowed: PDF, Office documents, text, MP4, PNG, JPG.</p><hr>{% endif %}
+{% if mats %}<table><tr><th>Title</th><th>File</th><th>Uploaded</th><th></th></tr>{% for m in mats %}<tr><td>{{ m.title }}</td><td>{{ m.filename }}</td><td>{{ m.uploaded_on }} by {{ m.uploader }}</td>
+<td><a class="btn small ghost" href="{{ url_for('dl_material', mid=m.id) }}">Download</a></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No materials uploaded yet.</p>{% endif %}</section>
+
+<section class="card"><h2>Assignments</h2>
+{% if g.user.role!='student' %}<p><a class="btn small ghost" href="{{ url_for('marks_summary', cid=c.id) }}">View marks summary for this subject</a></p>{% endif %}
+{% if g.user.role=='student' and my_total and my_total[1] %}<p class="grade">Your total in {{ c.name }} so far: <b>{{ my_total[0]|num }} / {{ my_total[1]|num }}</b> ({{ my_total[2] }}%)</p>{% endif %}
+{% if g.user.role=='teacher' %}<form method="post" action="{{ url_for('create_assignment', cid=c.id) }}" class="row"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label>Title<input name="title" required></label><label>Deadline<input type="datetime-local" name="deadline" required></label>
+<label>Total marks<input type="number" name="max_marks" value="100" min="1" max="1000" required></label>
+<label class="wide">Description<input name="description" required></label><button class="btn">Create assignment</button></form><hr>{% endif %}
+{% for a in asg %}{% set closed = a.deadline < nowstr %}<div class="asg"><div><h3>{{ a.title }}</h3><p>{{ a.description }}</p>
+<p class="muted small">Total marks: {{ a.max_marks }} · Deadline: {{ a.deadline|dt }} {% if closed %}<span class="pill ended">closed</span>{% else %}<span class="pill live">open</span>{% endif %}</p></div>
+<div class="side">{% if g.user.role=='teacher' %}<a class="btn small" href="{{ url_for('submissions', aid=a.id) }}">Submissions ({{ counts[a.id] }})</a>
+{% elif g.user.role=='student' %}{% set s = subs.get(a.id) %}{% if s %}<p><span class="pill active">submitted</span><br><span class="small">{{ s.filename }}<br>{{ s.submitted_at }}</span></p>
+{% if s.grade %}<p class="grade">Marks: <b>{{ s.grade }} / {{ a.max_marks }}</b>{% if s.feedback %}<br><span class="small">{{ s.feedback }}</span>{% endif %}</p>{% endif %}
+{% elif closed %}<p class="muted small">Submissions are closed.</p>
+{% else %}<form method="post" enctype="multipart/form-data" action="{{ url_for('submit', aid=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf() }}"><input type="file" name="file" required><button class="btn small">Submit</button></form>{% endif %}{% endif %}</div></div>
+{% else %}<p class="muted">No assignments yet.</p>{% endfor %}</section>
+
+<section class="card"><h2>People ({{ people|length }})</h2><p>{% for p in people %}<span class="pill">{{ p.name }} · {{ p.role }}</span> {% endfor %}</p></section>
+{% endblock %}

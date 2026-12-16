@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Submissions{% endblock %}{% block body %}
+<p><a href="{{ url_for('classroom', cid=c.id) }}">← {{ c.name }}</a></p><h1>{{ a.title }}</h1><p class="muted">Deadline {{ a.deadline|dt }} · Total marks {{ a.max_marks }}</p>
+<section class="card"><table><tr><th>Student</th><th>Submission</th><th>Marks (out of {{ a.max_marks }}) and feedback</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}</td>
+<td>{% if r.subid %}<a href="{{ url_for('dl_submission', sid=r.subid) }}">{{ r.filename }}</a><br><span class="muted small">{{ r.submitted_at }}</span>{% else %}<span class="pill ended">not submitted</span>{% endif %}</td>
+<td>{% if r.subid %}<form method="post" action="{{ url_for('grade', sub=r.subid) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<input name="grade" type="number" step="0.5" min="0" max="{{ a.max_marks }}" value="{{ r.grade|num }}" placeholder="Marks" style="width:90px" required><input name="feedback" value="{{ r.feedback or '' }}" placeholder="Feedback"><button class="btn small">Save</button></form>{% endif %}</td></tr>{% endfor %}</table></section>{% endblock %}

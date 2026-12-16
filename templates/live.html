@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Live class{% endblock %}{% block body %}
+<p><a href="{{ url_for('classroom', cid=s.classroom_id) }}">← {{ s.classroom }}</a></p>
+<h1>{{ s.topic }}</h1><p class="muted">{{ s.classroom }} · {{ s.class_date }}, {{ s.start_time }}–{{ s.end_time }} · room <code>{{ s.meeting_link }}</code></p>
+<section class="card room"><div class="stage"><div class="tile-v">{{ g.user.name }}<span id="mic">Mic on</span><span id="cam">Camera on</span></div>
+<p class="muted small">Prototype session room: a real build would connect a video service using the meeting link above.</p></div>
+<div class="controls"><button class="btn" id="bm" type="button">Mute microphone</button><button class="btn" id="bc" type="button">Turn camera off</button>
+<a class="btn danger" href="{{ url_for('classroom', cid=s.classroom_id) }}">Leave class</a></div></section>
+<script>
+const t=(b,l,on,off,s)=>{let o=true;b.onclick=()=>{o=!o;l.textContent=o?on:off;l.className=o?'':'off';b.textContent=o?s[0]:s[1]}};
+t(document.getElementById('bm'),document.getElementById('mic'),'Mic on','Mic off',['Mute microphone','Unmute microphone']);
+t(document.getElementById('bc'),document.getElementById('cam'),'Camera on','Camera off',['Turn camera off','Turn camera on']);
+</script>{% endblock %}

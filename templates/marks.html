@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Marks summary{% endblock %}{% block body %}
+<p><a href="{{ url_for('classroom', cid=c.id) }}">← {{ c.name }}</a></p>
+<h1>Marks summary: {{ c.name }}</h1>
+<section class="card">{% if asg and table %}
+<table><tr><th>Student</th>{% for a in asg %}<th>{{ a.title }}<br><span class="muted small">out of {{ a.max_marks }}</span></th>{% endfor %}<th>Total</th><th>%</th></tr>
+{% for r in table %}<tr><td>{{ r.name }}</td>
+{% for sb in r.cells %}<td>{% if not sb %}<span class="muted">not submitted</span>{% elif sb.grade %}{{ sb.grade }}{% else %}<span class="muted">not graded</span>{% endif %}</td>{% endfor %}
+<td><b>{% if r.mx %}{{ r.got|num }} / {{ r.mx|num }}{% else %}-{% endif %}</b></td><td>{% if r.pct is not none %}{{ r.pct }}%{% else %}-{% endif %}</td></tr>{% endfor %}</table>
+<p class="muted small">Totals add up graded assignments only, out of the total marks of those assignments.</p>
+{% else %}<p class="muted">There are no assignments or no students in this classroom yet.</p>{% endif %}</section>{% endblock %}

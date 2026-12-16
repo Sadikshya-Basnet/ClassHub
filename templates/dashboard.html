@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}My classrooms{% endblock %}{% block body %}
+<h1>My classrooms</h1>
+{% if rooms %}<div class="grid">{% for r in rooms %}
+<a class="card tile" href="{{ url_for('classroom', cid=r.id) }}"><span class="code">{{ r.course_code }}</span><h2>{{ r.name }}</h2><p class="muted">{{ r.description }}</p></a>
+{% endfor %}</div>
+{% else %}<div class="card empty"><h2>No classrooms assigned yet</h2><p class="muted">Your administrator has not assigned you to a classroom. Check back later.</p></div>{% endif %}
+{% endblock %}

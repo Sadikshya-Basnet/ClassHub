@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Classrooms{% endblock %}{% block body %}
+<h1>Classrooms</h1>
+<section class="card"><h2>Create classroom</h2><form method="post" class="row"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label>Name<input name="name" required></label><label>Course code<input name="course_code" required></label>
+<label class="wide">Description<input name="description"></label><button class="btn">Create</button></form></section>
+<section class="card"><h2>All classrooms</h2>
+{% if rooms %}<table><tr><th>Code</th><th>Name</th><th>Teachers</th><th>Students</th><th></th></tr>
+{% for r in rooms %}<tr><td>{{ r.course_code }}</td><td>{{ r.name }}</td><td>{{ r.teachers }}</td><td>{{ r.students }}</td>
+<td><a class="btn small" href="{{ url_for('admin_classroom', cid=r.id) }}">Manage and assign</a></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No classrooms yet.</p>{% endif %}</section>{% endblock %}

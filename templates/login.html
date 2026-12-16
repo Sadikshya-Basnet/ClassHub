@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}{% block body %}
+<section class="auth card"><h1>Log in to ClassHub</h1>
+<p class="muted">Use the school email and password provided by your administrator. Accounts are created by the administrator; there is no self-registration.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+<label>School email<input name="email" type="email" placeholder="name.course@edu.com" required autofocus></label>
+<label>Password<input name="password" type="password" required></label>
+<button class="btn">Log in</button></form></section>{% endblock %}

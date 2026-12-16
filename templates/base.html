@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ClassHub{% endblock %} · ClassHub</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header class="top"><a class="brand" href="{{ url_for('index') }}">Class<span>Hub</span></a>
+{% if g.user and not g.user.must_change %}
+<nav>
+ {% if g.user.role=='administrator' %}
+  <a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('admin_users') }}">Accounts</a><a href="{{ url_for('admin_classrooms') }}">Classrooms</a>
+ {% else %}
+  <a href="{{ url_for('dashboard') }}">My classrooms</a>
+  {% if g.user.role=='student' %}<a href="{{ url_for('my_grades') }}">My grades</a>{% endif %}
+ {% endif %}
+ <a href="{{ url_for('change_password') }}">Password</a>
+</nav>{% endif %}
+{% if g.user %}<form class="who" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf() }}">
+ <span>{{ g.user.name }} <em class="role">{{ g.user.role }}</em></span><button class="btn ghost">Log out</button></form>{% endif %}
+</header>
+<main>
+{% with m = get_flashed_messages(with_categories=true) %}{% for cat,msg in m %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}
+</main><footer>ClassHub – Virtual Classroom System · course prototype</footer></body></html>

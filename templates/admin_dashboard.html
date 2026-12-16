@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Administrator{% endblock %}{% block body %}
+<h1>Administrator dashboard</h1>
+<div class="grid3">
+<div class="card stat"><b>{{ stats.users }}</b><span>accounts</span></div>
+<div class="card stat"><b>{{ stats.classrooms }}</b><span>classrooms</span></div>
+<div class="card stat"><b>{{ stats.enrollments }}</b><span>assignments of users to classrooms</span></div></div>
+<div class="grid">
+<a class="card tile" href="{{ url_for('admin_users') }}"><h2>Manage accounts</h2><p class="muted">Create student, teacher and administrator accounts with a temporary password.</p></a>
+<a class="card tile" href="{{ url_for('admin_classrooms') }}"><h2>Manage classrooms</h2><p class="muted">Create classrooms and assign students and teachers to them.</p></a></div>
+{% endblock %}
